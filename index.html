@@ -121,14 +121,51 @@
   .ic.d{color:var(--danger)}
   .empty{font-size:12px;color:var(--muted);text-align:center;padding:14px}
 
+  .hist-item .btns{display:flex;gap:7px;flex-wrap:wrap}
+  .histfoot{text-align:right;margin-top:4px}
+  .linkbtn{background:none;border:none;color:var(--muted);font-size:11px;text-decoration:underline;cursor:pointer;padding:6px 2px;font-family:inherit}
+  .linkbtn:hover{color:var(--focus)}
+  .thumb[draggable=true]{cursor:grab}
+  .thumb.over{outline:3px solid var(--focus);outline-offset:-3px}
+  .thumb .dlb{flex:2;background:transparent;border:none;color:#fff;font-size:11px;font-weight:700;cursor:pointer;padding:5px 0;font-family:inherit}
+  .thumb .dlb:hover{background:rgba(255,255,255,.18)}
+
+  .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px}
+  .folder{display:flex;align-items:center;gap:11px;text-align:left;background:var(--cell);border:1px solid var(--grid);border-radius:10px;padding:12px;cursor:pointer;color:var(--ink);font-family:inherit;min-width:0}
+  .folder:hover{border-color:var(--focus)}
+  .folder.wait{opacity:.55;pointer-events:none}
+  .folder svg{width:30px;height:30px;flex:none;color:var(--focus)}
+  .folder span{min-width:0}
+  .folder b{display:block;font-size:12.5px}
+  .folder i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+
+  body.viewing{overflow:hidden}
+  .view{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+  body.viewing .view{display:flex}
+  .viewbar{background:var(--surface);border-bottom:1px solid var(--grid);padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .viewbar .vt{flex:1;min-width:0;font-weight:700;font-size:15px}
+  .viewbar .vt small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .tabs{display:flex;border:1px solid var(--grid);border-radius:8px;overflow:hidden}
+  .tabs button{background:var(--field);border:none;color:var(--muted);padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .tabs button[aria-pressed=true]{background:var(--head);color:var(--headtext)}
+  .viewbody{flex:1;overflow:auto;padding:16px 12px;-webkit-overflow-scrolling:touch}
+  .viewbody>div{max-width:820px;margin:0 auto}
+  .viewfoot{background:var(--surface);border-top:1px solid var(--grid);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .tg.pri{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+  .page{position:relative;background:#fff;color:#6e7887;aspect-ratio:210/297;margin:0 auto 14px;border:1px solid var(--grid);box-shadow:0 6px 20px var(--shadow);display:flex;flex-direction:column;align-items:center;padding:4.5% 6% 5%;font-size:11.5px;overflow:hidden}
+  .page.first{padding:0}
+  .page canvas{width:100%;height:100%;display:block}
+  .page img{flex:1;min-height:0;max-width:100%;object-fit:contain;object-position:top;margin-top:8px}
+  .page .pn{position:absolute;right:6%;bottom:1.6%;font-size:10.5px}
+  .zonehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .zonehead h3{margin:0}
+  .viewbody .thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .viewbody .thumb img{cursor:zoom-in}
+
   .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
   .field input{background:var(--field);border:1px solid var(--grid);color:var(--ink);border-radius:8px;padding:10px;font-size:14px;font-family:inherit;text-transform:none;letter-spacing:0;font-weight:400}
   .field input:focus{outline:none;border-color:var(--focus)}
   .btnrow{display:flex;gap:8px;flex-wrap:wrap}
-  .sep{border:none;border-top:1px solid var(--grid);margin:14px 0}
-  .cfgstate{font-size:13px;line-height:1.5;margin-bottom:12px}
-  .cfgstate b.g{color:var(--calctext)}
-  .cfgstate b.w{color:var(--warn)}
 
   .gate{max-width:420px;margin:7vh auto 0}
   .gatebox{background:var(--surface);border:1px solid var(--grid);border-radius:14px;padding:22px;box-shadow:0 6px 20px var(--shadow)}
@@ -176,8 +213,15 @@
     .title{font-size:16px}
     select,.field input{font-size:16px}
     .brand span.txt{display:none}
-    .hist-item .info{flex:1 1 100%}
-    .hist-item .amt{flex:1}
+    .hist-item .info{flex:1 1 0}
+    .hist-item .btns{flex:1 1 100%}
+    .hist-item .btns .ic{flex:1;padding:11px 4px;white-space:nowrap}
+    .folders{grid-template-columns:1fr 1fr}
+    .folder{padding:11px 9px;gap:8px}
+    .tg .lg{display:none}
+    .viewfoot .tg{flex:1;padding:12px 6px}
+    .tabs{order:3;width:100%}
+    .tabs button{flex:1;padding:11px}
   }
   [data-theme="dark"] .del{background:rgba(255,107,107,.12)}
   [data-theme="dark"] .del:hover{background:rgba(255,107,107,.26)}
@@ -221,8 +265,9 @@
   <div class="appbar">
     <div class="brand"><span class="sq"></span><span class="txt">Decont Cheltuieli</span></div>
     <span class="grow"></span>
-    <button class="pill off" id="syncPill" onclick="goCfg()" title="Starea sincronizarii"><span class="dot"></span><span id="syncTxt">Neconectat</span></button>
+    <button class="pill off" id="syncPill" onclick="syncAll(true)" title="Starea sincronizarii"><span class="dot"></span><span id="syncTxt">Neconectat</span></button>
     <button class="tg" id="tgBtn" onclick="toggleTheme()">Dark</button>
+    <button class="tg" onclick="disconnect()">Iesi<span class="lg"> din cont</span></button>
   </div>
 
   <div class="toolbar">
@@ -289,32 +334,58 @@
     <div class="thumbs" id="thumbs"></div>
   </div>
 
-  <div id="folderBar" style="display:none;margin-bottom:10px">
-    <button class="tg" id="folderBtn" onclick="pickFolder()" style="width:100%;padding:12px">📁 Alege folderul unde vrei sa salvezi</button>
-    <div class="note" id="folderStatus">PDF-urile se vor salva direct în folderul ales, fără descărcare manuală.</div>
-  </div>
 
   <button class="gen" onclick="genPDF()">Genereaza PDF</button>
-  <div class="note">Tot ce scrii se salveaza automat. La „Genereaza PDF" decontul intra in istoric si se urca online, ca sa il vezi de pe orice dispozitiv.</div>
+  <div class="note">Tot ce scrii se pastreaza automat pe acest dispozitiv. La „Genereaza PDF" se descarca PDF-ul, iar decontul si pozele se salveaza online.</div>
 
   <div class="panel" style="margin-top:14px">
     <h3>Istoric</h3>
     <div id="hist"></div>
-  </div>
-
-  <div class="panel" id="cfgPanel">
-    <h3>Sincronizare online</h3>
-    <div class="cfgstate" id="cfgState"></div>
-    <div class="btnrow">
-      <button class="tg" onclick="syncAll(true)">Sincronizeaza acum</button>
-      <button class="tg" onclick="disconnect()">Iesi din cont</button>
-    </div>
-    <hr class="sep">
-    <div class="btnrow"><button class="tg" onclick="document.getElementById('fileImport').click()">Importa istoric vechi (.json)</button></div>
+    <div class="histfoot"><span class="note" id="importNote"></span> <button class="linkbtn" onclick="document.getElementById('fileImport').click()">Importa istoric vechi</button></div>
     <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
-    <div class="note" id="importNote">Pentru deconturile facute cu varianta veche a paginii.</div>
   </div>
 
+  <div class="panel">
+    <h3>Poze pe luni</h3>
+    <div class="folders" id="folders"></div>
+  </div>
+
+  <button class="gen" id="syncBtn" onclick="syncAll(true)">Sincronizeaza acum</button>
+
+</div>
+
+<div class="view" id="view" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="viewbar">
+    <div class="vt" id="vTitle"></div>
+    <div class="tabs">
+      <button id="vTabPrev" onclick="viewTab('prev')">Previzualizare</button>
+      <button id="vTabPoze" onclick="viewTab('poze')">Poze</button>
+    </div>
+    <button class="tg" id="vClose" onclick="history.back()">Inchide</button>
+  </div>
+  <div class="viewbody" id="vBody">
+    <div id="vPrev"></div>
+    <div id="vPoze">
+      <div class="panel">
+        <div class="zonehead"><h3>Dovada de plata (max. 5)</h3><button class="tg" onclick="document.getElementById('vFilePay').click()">+ Adauga</button></div>
+        <input type="file" id="vFilePay" accept="image/*,application/pdf" multiple style="display:none">
+        <div class="busy" id="vBusyPay">Se proceseaza PDF-ul...</div>
+        <div class="thumbs" id="vPay"></div>
+      </div>
+      <div class="panel">
+        <div class="zonehead"><h3>Facturi — anexe (max. 15)</h3><button class="tg" onclick="document.getElementById('vFileImg').click()">+ Adauga</button></div>
+        <input type="file" id="vFileImg" accept="image/*,application/pdf" multiple style="display:none">
+        <div class="busy" id="vBusyImg">Se proceseaza PDF-ul...</div>
+        <div class="thumbs" id="vImg"></div>
+      </div>
+      <div class="note">Ordinea de aici este ordinea paginilor din PDF. Muta pozele cu sagetile sau trage-le cu mouse-ul, apoi apasa „Salveaza modificarile".</div>
+    </div>
+  </div>
+  <div class="viewfoot">
+    <button class="tg pri" id="vSave" onclick="saveView()">Salveaza modificarile</button>
+    <button class="tg" onclick="viewPDF()">Descarca PDF</button>
+    <button class="tg" id="vAll" onclick="viewPhotos()">Descarca pozele</button>
+  </div>
 </div>
 
 <script>
@@ -448,7 +519,7 @@ async function handleFiles(files,getArr,max,busyId,thumbsId){
       if(d){if(arr.length<max)arr.push(d);} else alert('Nu am putut citi poza: '+f.name);
     }
   }
-  renderZone(thumbsId); imagesChanged();
+  zoneChanged(thumbsId);
 }
 async function pdfToJpg(file,arr,max,busyId){
   var busy=$(busyId); busy.style.display='block';
@@ -465,26 +536,55 @@ async function pdfToJpg(file,arr,max,busyId){
   }catch(e){alert('Nu am putut citi PDF-ul.');}
   busy.style.display='none';
 }
-function arrOf(thumbsId){return thumbsId==='thumbsPay'?payImages:images;}
+function arrOf(thumbsId){
+  if(thumbsId==='vPay')return view?view.pay:[];
+  if(thumbsId==='vImg')return view?view.images:[];
+  return thumbsId==='thumbsPay'?payImages:images;
+}
+function inView(thumbsId){return thumbsId==='vPay'||thumbsId==='vImg';}
+function zoneChanged(thumbsId){
+  renderZone(thumbsId);
+  if(!inView(thumbsId))imagesChanged();
+  else if(view){view.changed=true;view.drawn=false;viewButtons();}
+}
+var dragFrom=null;
 function renderZone(thumbsId){
   var arr=arrOf(thumbsId), c=$(thumbsId); c.innerHTML='';
   arr.forEach(function(src,i){
-    var d=document.createElement('div'); d.className='thumb';
+    var d=document.createElement('div'); d.className='thumb'; d.draggable=true;
+    d.addEventListener('dragstart',function(e){dragFrom={z:thumbsId,i:i};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');});
+    d.addEventListener('dragend',function(){dragFrom=null;});
+    d.addEventListener('dragover',function(e){if(dragFrom&&dragFrom.z===thumbsId){e.preventDefault();d.classList.add('over');}});
+    d.addEventListener('dragleave',function(){d.classList.remove('over');});
+    d.addEventListener('drop',function(e){
+      if(!dragFrom||dragFrom.z!==thumbsId)return;
+      e.preventDefault(); d.classList.remove('over');
+      var a=arrOf(thumbsId), from=dragFrom.i; dragFrom=null;
+      if(from!==i){a.splice(i,0,a.splice(from,1)[0]);zoneChanged(thumbsId);}
+    });
     var left=i>0?'<button class="mv" title="Muta stanga" onclick="moveIn(\''+thumbsId+'\','+i+',-1)">&#8249;</button>':'<span class="mv ph"></span>';
     var right=i<arr.length-1?'<button class="mv" title="Muta dreapta" onclick="moveIn(\''+thumbsId+'\','+i+',1)">&#8250;</button>':'<span class="mv ph"></span>';
-    d.innerHTML='<img src="'+src+'">'+
+    var dl=inView(thumbsId)?'<button class="dlb" title="Descarca poza" onclick="photoDown(\''+thumbsId+'\','+i+')">Descarca</button>':'';
+    d.innerHTML='<img src="'+src+'" draggable="false" alt=""'+(dl?' onclick="photoOpen(\''+thumbsId+'\','+i+')"':'')+'>'+
       '<div class="x" title="Sterge" onclick="delIn(\''+thumbsId+'\','+i+')">&times;</div>'+
       '<div class="num">'+(i+1)+'</div>'+
-      '<div class="mvbar">'+left+right+'</div>';
+      '<div class="mvbar">'+left+dl+right+'</div>';
     c.appendChild(d);
   });
+  if(!arr.length&&inView(thumbsId))c.innerHTML='<div class="empty" style="grid-column:1/-1">Nicio poza.</div>';
 }
-function moveIn(thumbsId,i,dir){var a=arrOf(thumbsId);var j=i+dir;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;renderZone(thumbsId);imagesChanged();}
-function delIn(thumbsId,i){var a=arrOf(thumbsId);a.splice(i,1);renderZone(thumbsId);imagesChanged();}
+function moveIn(thumbsId,i,dir){var a=arrOf(thumbsId);var j=i+dir;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;zoneChanged(thumbsId);}
+function delIn(thumbsId,i){var a=arrOf(thumbsId);a.splice(i,1);zoneChanged(thumbsId);}
 function renderThumbs(){renderZone('thumbs');renderZone('thumbsPay');}
 
 setupZone('drop','file','busy','thumbs',function(){return images;},MAX_ANX);
 setupZone('dropPay','filePay','busyPay','thumbsPay',function(){return payImages;},MAX_PAY);
+[['vFilePay','vBusyPay','vPay',MAX_PAY],['vFileImg','vBusyImg','vImg',MAX_ANX]].forEach(function(z){
+  $(z[0]).addEventListener('change',function(e){
+    if(!view)return;
+    handleFiles(e.target.files,function(){return arrOf(z[2]);},z[3],z[1],z[2]).then(function(){e.target.value='';});
+  });
+});
 
 /* ====== PDF (acelasi aspect ca deconturile vechi) ====== */
 function buildPDF(data){
@@ -524,8 +624,8 @@ function buildPDF(data){
   }
   (data.pay||[]).forEach(function(src,i){imgPage(src,'Dovada de plata '+(i+1)+' - decont '+String(data.per).toUpperCase());});
   (data.images||[]).forEach(function(src,i){imgPage(src,'Factura '+(i+1)+' - anexa decont '+String(data.per).toUpperCase());});
-  var n=doc.getNumberOfPages();
-  for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150,158,170);doc.text(i+' / '+n,W-M,290,{align:'right'});}
+  var n=doc.getNumberOfPages(), shown=data.npages||n;
+  for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150,158,170);doc.text(i+' / '+shown,W-M,290,{align:'right'});}
   return doc;
 }
 function pdfName(r){return 'decont_'+MONTHS[r.m]+'_'+r.y+'.pdf';}
@@ -621,8 +721,8 @@ function applyForm(d){
   (d.rows||[]).forEach(function(r){$('lines').appendChild(lineEl(r));});
   calcAll();
 }
-function saveDraft(pristine){
-  lsSet('decontDraft',{cid:cur.cid,contract:cur.contract,y:+$('year').value,m:+$('month').value,titlu:$('titlu').value,rows:collectRows(),pristine:!!pristine});
+function saveDraft(pristine,saved){
+  lsSet('decontDraft',{cid:cur.cid,contract:cur.contract,y:+$('year').value,m:+$('month').value,titlu:$('titlu').value,rows:collectRows(),pristine:!!pristine,saved:!!saved});
 }
 var saveDraftSoon=debounce(function(){saveDraft(false);},300);
 function touch(){dirty=true;saveDraftSoon();}
@@ -663,7 +763,7 @@ function loadRec(r){
   applyForm({cid:r.cid,contract:r.contract,y:r.y,m:r.m,titlu:r.titlu,rows:r.rows});
   images=(r.images||[]).slice(); payImages=(r.pay||[]).slice(); renderThumbs();
   kvSet('draftImages',{pay:payImages,images:images}).catch(function(){});
-  saveDraft(false); dirty=false; refreshContracts();
+  saveDraft(false,true); dirty=false; refreshContracts();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -674,59 +774,45 @@ async function genPDF(){
   var metas=await allMeta(), ex=metas.find(function(x){return x.key===rec.key;});
   if(ex&&ex.createdAt)rec.createdAt=ex.createdAt;
   try{await putLocal(rec);}catch(e){alert('Atentie: decontul nu a putut fi salvat in istoric pe acest dispozitiv.');}
-  saveDraft(false); dirty=false;
+  saveDraft(false,true); dirty=false;
   await renderHist(); refreshContracts();
   await savePDF(doc,pdfName(rec));
   syncAll(true);
 }
 
-/* salvare PDF: in folder daca e ales; pe telefon prin „Partajeaza"; altfel descarcare */
-var dirHandle=null;
-var FSA=('showDirectoryPicker' in window);
+/* ====== descarcare: pe telefon prin „Partajeaza", altfel direct in Descarcari ====== */
 function isTouch(){try{return window.matchMedia('(pointer:coarse)').matches;}catch(e){return false;}}
-async function savePDF(doc,name){
-  var blob=doc.output('blob');
-  if(dirHandle){
-    try{
-      if(await ensurePerm(dirHandle)){
-        var fh=await dirHandle.getFileHandle(name,{create:true});
-        var w=await fh.createWritable();
-        await w.write(blob); await w.close();
-        flashFolder('✓ Salvat in folder: '+name);
-        return;
-      }
-    }catch(e){}
-  }
+async function saveFiles(files,zipName){
   if(isTouch() && navigator.canShare){
-    try{
-      var f=new File([blob],name,{type:'application/pdf'});
-      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return;}
-    }catch(e){if(e&&e.name==='AbortError')return;}
+    try{if(navigator.canShare({files:files})){await navigator.share({files:files});return;}}
+    catch(e){if(e&&e.name==='AbortError')return;}
   }
-  doc.save(name);
+  var blob=files.length===1?files[0]:await makeZip(files);
+  var a=document.createElement('a'), u=URL.createObjectURL(blob);
+  a.href=u; a.download=files.length===1?files[0].name:zipName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u);},60000);
 }
-async function ensurePerm(h){
-  if(!h.queryPermission)return true;
-  var opt={mode:'readwrite'};
-  if(await h.queryPermission(opt)==='granted')return true;
-  return (await h.requestPermission(opt))==='granted';
+function savePDF(doc,name){return saveFiles([new File([doc.output('blob')],name,{type:'application/pdf'})],name);}
+/* arhiva zip fara compresie (pozele sunt deja comprimate) */
+var CRC=null;
+function crc32(u){
+  if(!CRC){CRC=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1;CRC[n]=c>>>0;}}
+  var r=0xFFFFFFFF;for(var i=0;i<u.length;i++)r=CRC[(r^u[i])&255]^(r>>>8);
+  return (r^0xFFFFFFFF)>>>0;
 }
-async function pickFolder(){
-  try{
-    dirHandle=await window.showDirectoryPicker({mode:'readwrite',startIn:(dirHandle||'desktop')});
-    try{await kvSet('dirHandle',dirHandle);}catch(e){}
-    $('folderBtn').textContent='📁 '+dirHandle.name+' — schimba folder';
-    flashFolder('Folder ales: '+dirHandle.name+'. PDF-urile noi merg direct aici.');
-  }catch(e){}
-}
-function flashFolder(msg){var s=$('folderStatus');if(s)s.textContent=msg;}
-async function restoreFolder(){
-  if(!FSA || isTouch()){$('folderBar').style.display='none';return;}
-  $('folderBar').style.display='block';
-  try{
-    var h=await kvGet('dirHandle');
-    if(h){dirHandle=h;$('folderBtn').textContent='📁 '+h.name+' — schimba folder';flashFolder('Folder memorat: '+h.name+' (se cere o confirmare la prima salvare).');}
-  }catch(e){}
+async function makeZip(files){
+  var out=[], dir=[], off=0, dirLen=0, now=new Date();
+  var time=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1), date=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  function rec(sig,len,vals){var b=new Uint8Array(len),v=new DataView(b.buffer);v.setUint32(0,sig,true);vals.forEach(function(x){v['setUint'+x[1]](x[0],x[2],true);});return b;}
+  for(var i=0;i<files.length;i++){
+    var u=new Uint8Array(await files[i].arrayBuffer()), nm=new TextEncoder().encode(files[i].name), crc=crc32(u);
+    out.push(rec(0x04034b50,30,[[4,16,20],[10,16,time],[12,16,date],[14,32,crc],[18,32,u.length],[22,32,u.length],[26,16,nm.length]]),nm,u);
+    dir.push(rec(0x02014b50,46,[[4,16,20],[6,16,20],[12,16,time],[14,16,date],[16,32,crc],[20,32,u.length],[24,32,u.length],[28,16,nm.length],[42,32,off]]),nm);
+    off+=30+nm.length+u.length; dirLen+=46+nm.length;
+  }
+  var end=rec(0x06054b50,22,[[8,16,files.length],[10,16,files.length],[12,32,dirLen],[16,32,off]]);
+  return new Blob(out.concat(dir,[end]),{type:'application/zip'});
 }
 
 /* ====== GitHub: repo privat cu datele ====== */
@@ -871,7 +957,10 @@ async function fetchRecord(meta){
 
 /* ====== sincronizare ====== */
 var syncing=false, lastSync=0, syncAgain=false;
-function setSync(state,text){var p=$('syncPill');p.className='pill '+state;$('syncTxt').textContent=text;p.title=text;}
+function setSync(state,text){
+  var p=$('syncPill');p.className='pill '+state;$('syncTxt').textContent=text;p.title=text;
+  $('syncBtn').textContent=state==='busy'?text:'Sincronizeaza acum';
+}
 function errText(e){
   if(e&&e.status===401)return 'Cod de acces invalid sau expirat';
   if(e&&e.status===403)return 'Acces refuzat de GitHub';
@@ -880,6 +969,8 @@ function errText(e){
   if(!navigator.onLine||(e&&e.name==='TypeError'))return 'Fara internet — salvat pe dispozitiv';
   return (e&&e.message)||'Eroare la sincronizare';
 }
+/* decontul a fost modificat pe acest dispozitiv in timp ce se sincroniza? atunci nu il atingem */
+async function changedSince(r){var l=await getLocal(r.key);return !!l&&l.updatedAt!==r.updatedAt;}
 async function syncAll(force){
   if(!cfgOK()){setSync('off','Neconectat');return;}
   if(syncing){if(force)syncAgain=true;return;}
@@ -893,9 +984,9 @@ async function syncAll(force){
     for(var i=0;i<local.length;i++){
       var r=local[i]; if(r.synced)continue;
       var rm=rmap[r.key];
-      if(rm&&rm.updatedAt>r.updatedAt){await delLocal(r.key);r._gone=true;continue;} /* online e o varianta mai noua */
+      if(rm&&rm.updatedAt>r.updatedAt&&!(await changedSince(r))){await delLocal(r.key);r._gone=true;continue;} /* online e o varianta mai noua */
       await pushRecord(r,(function(per){return function(d,t){setSync('busy','Se urca '+per+' ('+d+'/'+t+')…');};})(r.per));
-      r.synced=true; await putLocal(r);
+      r.synced=true; if(!(await changedSince(r)))await putLocal(r);
     }
     /* curata copiile locale care nu mai corespund cu ce e online */
     idx=lsGet('decontIndex',idx); rmap={};
@@ -903,7 +994,7 @@ async function syncAll(force){
     for(var k=0;k<local.length;k++){
       var q=local[k]; if(q._gone||!q.synced)continue;
       var m2=rmap[q.key];
-      if(!m2||m2.updatedAt!==q.updatedAt)await delLocal(q.key);
+      if((!m2||m2.updatedAt!==q.updatedAt)&&!(await changedSince(q)))await delLocal(q.key);
     }
     lastSync=Date.now();
     setSync('ok','Sincronizat '+new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}));
@@ -926,6 +1017,7 @@ async function afterSync(){
 /* ====== istoric ====== */
 async function renderHist(){
   var list=await allMeta(), c=$('hist'), on=cfgOK();
+  renderFolders(list);
   if(!list.length){c.innerHTML='<div class="empty">Niciun decont generat inca.</div>';return;}
   c.innerHTML='';
   list.forEach(function(r){
@@ -935,22 +1027,17 @@ async function renderHist(){
     el.innerHTML='<div class="info"><div class="t">'+esc(r.per)+'<span class="ct">'+esc(r.contract)+'</span></div>'+
       '<div class="m">'+d+' &middot; '+(r.rows||[]).length+' linii &middot; '+(r.npay||0)+' dovezi &middot; '+(r.nimg||0)+' anexe &middot; '+where+'</div></div>'+
       '<div class="amt">'+esc(r.total)+' lei</div>'+
-      '<button class="ic" title="Descarca PDF-ul">PDF</button>'+
-      '<button class="ic" title="Incarca in formular">&#8635;</button>'+
-      '<button class="ic d" title="Sterge">&times;</button>';
+      '<div class="btns"><button class="ic">Vezi</button><button class="ic">Descarca PDF</button>'+
+      '<button class="ic">Modifica</button><button class="ic d">Sterge</button></div>';
     var btns=el.querySelectorAll('button');
-    async function withRec(fn){
-      el.classList.add('wait');
-      try{var rec=await fetchRecord(r);el.classList.remove('wait');await fn(rec);}
-      catch(e){el.classList.remove('wait');alert('Nu am putut deschide decontul: '+errText(e));}
-    }
-    btns[0].onclick=function(){withRec(function(rec){return savePDF(buildPDF(rec),pdfName(rec));});};
-    btns[1].onclick=function(){
+    btns[0].onclick=function(){withRec(r,el,function(rec){openView(rec,'prev');});};
+    btns[1].onclick=function(){withRec(r,el,function(rec){return savePDF(buildPDF(rec),pdfName(rec));});};
+    btns[2].onclick=function(){
       if(dirty && !confirm('Formularul curent se inlocuieste cu decontul din istoric. Continui?'))return;
-      withRec(function(rec){loadRec(rec);});
+      withRec(r,el,loadRec);
     };
-    btns[2].onclick=async function(){
-      if(!confirm('Stergi decontul '+r.per+' ('+r.contract+') din istoric'+(r.where==='cloud'?' de pe toate dispozitivele':'')+'?'))return;
+    btns[3].onclick=async function(){
+      if(!confirm('Stergi decontul '+r.per+' ('+r.contract+') si pozele lui'+(r.where==='cloud'?' de pe toate dispozitivele':'')+'?'))return;
       el.classList.add('wait');
       try{
         if(r.where==='cloud'&&cfgOK())await removeRemote(r);
@@ -962,15 +1049,110 @@ async function renderHist(){
   });
 }
 
-/* ====== panoul de sincronizare ====== */
-function goCfg(){if(cfgOK())syncAll(true);$('cfgPanel').scrollIntoView({behavior:'smooth',block:'center'});}
+/* ====== poze pe luni ====== */
+var FOLDER_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.2a2 2 0 0 1 1.4.6L12 6h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+function renderFolders(list){
+  var c=$('folders');
+  if(!list.length){c.innerHTML='<div class="empty" style="grid-column:1/-1">Pozele apar aici dupa primul decont generat.</div>';return;}
+  c.innerHTML='';
+  list.forEach(function(r){
+    var n=(r.npay||0)+(r.nimg||0), b=document.createElement('button'); b.className='folder';
+    b.innerHTML=FOLDER_SVG+'<span><b>'+esc(r.per)+'</b><i>'+esc(r.contract)+'</i><i>'+(n===1?'1 poza':n+' poze')+'</i></span>';
+    b.onclick=function(){withRec(r,b,function(rec){openView(rec,'poze');});};
+    c.appendChild(b);
+  });
+}
+async function withRec(meta,el,fn){
+  el.classList.add('wait');
+  try{var rec=await fetchRecord(meta);el.classList.remove('wait');await fn(rec);}
+  catch(e){el.classList.remove('wait');alert('Nu am putut deschide decontul: '+errText(e));}
+}
+
+/* ====== fereastra unui decont: previzualizare + poze ====== */
+var view=null;
+function openView(rec,tab){
+  view={rec:rec,pay:(rec.pay||[]).slice(),images:(rec.images||[]).slice(),changed:false,drawn:false};
+  $('vTitle').innerHTML=esc(rec.per)+'<small>'+esc(rec.contract)+' &middot; '+esc(rec.total)+' lei</small>';
+  renderZone('vPay'); renderZone('vImg');
+  document.body.classList.add('viewing');
+  history.pushState({decont:1},'');
+  viewTab(tab); viewButtons(); $('vBody').scrollTop=0; $('vClose').focus();
+}
+/* butonul Inchide, Escape si „inapoi" de pe telefon trec toate pe aici */
+window.addEventListener('popstate',function(){
+  if(!view)return;
+  if(view.changed&&!confirm('Ai modificari nesalvate la poze. Inchizi fara sa le salvezi?')){history.pushState({decont:1},'');return;}
+  view=null; document.body.classList.remove('viewing');
+  $('vPrev').innerHTML=$('vPay').innerHTML=$('vImg').innerHTML='';
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&view)history.back();});
+function viewButtons(){
+  $('vSave').style.display=view.changed?'':'none';
+  $('vAll').style.display=(view.pay.length+view.images.length)?'':'none';
+}
+function viewTab(tab){
+  $('vPrev').style.display=tab==='prev'?'':'none'; $('vPoze').style.display=tab==='poze'?'':'none';
+  $('vTabPrev').setAttribute('aria-pressed',tab==='prev'); $('vTabPoze').setAttribute('aria-pressed',tab==='poze');
+  if(tab==='prev'&&!view.drawn)drawPreview();
+}
+function viewData(){return Object.assign({},view.rec,{pay:view.pay.slice(),images:view.images.slice()});}
+async function drawPreview(){
+  var v=view, box=$('vPrev'), per=esc(String(v.rec.per).toUpperCase()), n=1+v.pay.length+v.images.length, p=1;
+  v.drawn=true;
+  function pg(src,cap){p++;return '<div class="page"><div>'+cap+'</div><img src="'+src+'" alt=""><div class="pn">'+p+' / '+n+'</div></div>';}
+  box.innerHTML='<div class="page first"><canvas></canvas></div>'+
+    v.pay.map(function(s,i){return pg(s,'Dovada de plata '+(i+1)+' - decont '+per);}).join('')+
+    v.images.map(function(s,i){return pg(s,'Factura '+(i+1)+' - anexa decont '+per);}).join('');
+  try{
+    var c=box.querySelector('canvas');
+    var buf=buildPDF(Object.assign({},v.rec,{pay:[],images:[],npages:n})).output('arraybuffer');
+    var page=await (await pdfjsLib.getDocument({data:buf}).promise).getPage(1), vp=page.getViewport({scale:2.5});
+    c.width=vp.width; c.height=vp.height;
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+  }catch(e){console.error(e);if(view===v)box.querySelector('.first').innerHTML='<div style="padding:30px">Prima pagina nu a putut fi afisata. Foloseste „Descarca PDF".</div>';}
+}
+function photoOpen(zone,i){
+  viewTab('prev');
+  var el=$('vPrev').querySelectorAll('.page')[1+(zone==='vImg'?view.pay.length:0)+i];
+  if(el)el.scrollIntoView({block:'start'});
+}
+function photoFile(rec,kind,src,i){
+  var p=dataURLParts(src);
+  return new File([b64ToBytes(p.b64)],MONTHS[rec.m]+'_'+rec.y+'_'+kind+'-'+pad2(i+1)+'.'+extOf(p.mime),{type:p.mime});
+}
+function photoDown(zone,i){var f=photoFile(view.rec,zone==='vPay'?'plata':'factura',arrOf(zone)[i],i);saveFiles([f],f.name);}
+function viewPhotos(){
+  var r=view.rec;
+  saveFiles(view.pay.map(function(s,i){return photoFile(r,'plata',s,i);}).concat(view.images.map(function(s,i){return photoFile(r,'factura',s,i);})),
+    'poze_'+MONTHS[r.m]+'_'+r.y+'.zip');
+}
+function viewPDF(){savePDF(buildPDF(viewData()),pdfName(view.rec));}
+async function saveView(){
+  var v=view; if(!v||!v.changed||v.saving)return;
+  v.saving=true; $('vSave').textContent='Se salveaza…';
+  try{
+    if(cfgOK()){
+      var on=null;
+      try{on=(await readIndex(await getHead())).items.find(function(x){return x.key===v.rec.key;});}catch(e){} /* fara internet: se urca mai tarziu */
+      if(on&&on.updatedAt>v.rec.updatedAt){alert('Decontul a fost modificat intre timp pe alt dispozitiv. Inchide-l, sincronizeaza si deschide-l din nou.');return;}
+    }
+    var rec=Object.assign(viewData(),{updatedAt:new Date().toISOString(),synced:false});
+    await putLocal(rec);
+    v.rec=rec; v.changed=false; if(view===v)viewButtons();
+    /* acelasi decont e deschis si in formular: pune si acolo pozele noi, altfel le-ar suprascrie la generare */
+    if(collectRec().key===rec.key&&(!dirty||confirm('Ai acelasi decont deschis si modificat in formular. Pun pozele de aici si in formular?'))){
+      images=rec.images.slice(); payImages=rec.pay.slice(); renderThumbs();
+      kvSet('draftImages',{pay:payImages,images:images}).catch(function(){});
+    }
+    renderHist(); syncAll(true);
+  }catch(e){alert('Nu am putut salva: '+errText(e));}
+  finally{v.saving=false;$('vSave').textContent='Salveaza modificarile';}
+}
+
+/* ====== cont ====== */
 function renderCfg(){
-  var c=cfg(), on=cfgOK();
-  if(on)$('cfgState').innerHTML='<b class="g">Conectat.</b> Deconturile se salveaza online si apar pe toate dispozitivele pe care intri in cont.';
-  else{
-    $('cfgState').innerHTML='<b class="w">Neconectat.</b>';
-    $('cfgOwner').value=c.owner||''; $('cfgRepo').value=c.repo||'';
-  }
+  if(cfgOK())return;
+  var c=cfg(); $('cfgOwner').value=c.owner||''; $('cfgRepo').value=c.repo||'';
 }
 function showGate(){
   var on=cfgOK();
@@ -1103,10 +1285,10 @@ $('fileImport').addEventListener('change',async function(e){
 
 /* ====== start ====== */
 (async function(){
-  updTgBtn(); initPeriod(); restoreFolder(); renderCfg(); showGate();
+  updTgBtn(); initPeriod(); renderCfg(); showGate();
   var d=lsGet('decontDraft',null);
   if(d){
-    applyForm(d);
+    applyForm(d); dirty=!d.pristine&&!d.saved;
     var im=await kvGet('draftImages');
     if(im){payImages=im.pay||[];images=im.images||[];renderThumbs();}
     await refreshContracts();
