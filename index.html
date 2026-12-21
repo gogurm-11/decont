@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Decont Cheltuieli</title>
+<meta name="theme-color" content="#188038">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Decont">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  [data-theme="light"]{
+    --bg:#eceef2; --surface:#ffffff; --grid:#d4d7dd; --head:#cfe0f3; --headtext:#1c2433;
+    --ink:#1f2430; --muted:#5f6878; --cell:#ffffff; --rownum:#f1f3f6; --rownumtext:#7a8190;
+    --totbg:#cfe0f3; --tottext:#13203a; --focus:#2f7de1; --field:#ffffff;
+    --btn:#188038; --btntext:#ffffff; --danger:#c0392b; --calcbg:#f2faf4; --calctext:#147a34;
+    --shadow:rgba(20,30,50,.10); --warn:#b26a00;
+  }
+  [data-theme="dark"]{
+    --bg:#13151a; --surface:#1b1e25; --grid:#2e333d; --head:#27374e; --headtext:#cdd9ec;
+    --ink:#e6e9ef; --muted:#8b94a4; --cell:#1e222a; --rownum:#191c22; --rownumtext:#7c8492;
+    --totbg:#21314a; --tottext:#dbe6fb; --focus:#5b9bf0; --field:#1e222a;
+    --btn:#2ea043; --btntext:#04210d; --danger:#ff6b6b; --calcbg:#16241b; --calctext:#4fc46a;
+    --shadow:rgba(0,0,0,.5); --warn:#e0a030;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh;padding:16px 12px 50px;padding-top:max(16px,env(safe-area-inset-top))}
+  .wrap{max-width:1000px;margin:0 auto}
+
+  .appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:11px 14px;margin-bottom:12px;box-shadow:0 6px 20px var(--shadow)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;white-space:nowrap}
+  .brand .sq{width:20px;height:20px;border-radius:5px;background:var(--btn);position:relative;flex:none}
+  .brand .sq::after{content:"";position:absolute;inset:5px 4px;border-left:2px solid #fff;border-bottom:2px solid #fff;opacity:.9}
+  .grow{flex:1}
+  .tg{background:var(--field);border:1px solid var(--grid);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;font-weight:600;font-family:inherit}
+  .tg:hover{border-color:var(--focus)}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--grid);background:var(--field);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .pill.ok .dot{background:#2ea043}
+  .pill.busy .dot{background:var(--focus);animation:pulse 1s infinite}
+  .pill.err .dot{background:var(--danger)}
+  .pill.off .dot{background:var(--warn)}
+  @keyframes pulse{50%{opacity:.25}}
+
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:11px 14px;margin-bottom:12px;box-shadow:0 6px 20px var(--shadow)}
+  .toolbar .lbl{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .toolbar .grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  select{background:var(--field);border:1px solid var(--grid);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer;font-family:inherit;max-width:100%}
+  select:focus{outline:none;border-color:var(--focus)}
+
+  .sheetwrap{background:var(--surface);border:1px solid var(--grid);border-radius:12px;overflow:hidden;box-shadow:0 6px 20px var(--shadow);margin-bottom:14px}
+  .title{width:100%;border:none;border-bottom:1px solid var(--grid);background:transparent;color:var(--ink);font-size:17px;font-weight:700;text-align:center;padding:15px 14px;font-family:Arial,sans-serif}
+  .title:focus{outline:none;background:var(--calcbg)}
+
+  table.sheet{width:100%;border-collapse:collapse;font-family:Arial,sans-serif}
+  .sheet thead th{background:var(--head);color:var(--headtext);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;padding:9px 6px;border:1px solid var(--grid);text-align:center;vertical-align:middle}
+  .sheet thead th.l{text-align:left}
+  .sheet td{border:1px solid var(--grid);background:var(--cell);padding:0;vertical-align:middle}
+  .sheet tbody{counter-reset:rn}
+  .line{counter-increment:rn}
+  .rownum{background:var(--rownum);color:var(--rownumtext);width:34px;text-align:center;font-size:12px;font-weight:600}
+  .rownum::before{content:counter(rn)}
+  .sheet input{width:100%;border:none;background:transparent;color:var(--ink);font-size:13.5px;padding:9px 8px;font-family:Arial,sans-serif;outline:none}
+  .sheet input:focus{box-shadow:inset 0 0 0 2px var(--focus);border-radius:2px}
+  .sheet input::placeholder{color:var(--muted);opacity:.55;font-style:italic;font-size:12px}
+  .sheet input.num{text-align:right}
+  .sheet input.ctr{text-align:center}
+  .sheet td.calc input{background:var(--calcbg);color:var(--calctext);font-weight:600}
+  .actions{width:42px;text-align:center}
+  .del{background:transparent;border:none;color:var(--danger);font-size:15px;cursor:pointer;padding:8px;font-weight:700;width:100%}
+  .del:hover{background:rgba(192,57,43,.12)}
+  .del .dl{display:none}
+
+  .totalrow td{background:var(--totbg);border:1px solid var(--grid);color:var(--tottext)}
+  .totlabel{font-weight:700;font-size:12.5px;padding:11px 10px;text-transform:uppercase;letter-spacing:.4px}
+  .totval{font-weight:800;font-size:14px;text-align:right;padding:11px 10px;white-space:nowrap;color:var(--calctext)}
+
+  .addbar{padding:10px 12px;border-top:1px solid var(--grid);background:var(--surface)}
+  .add{background:transparent;border:1px dashed var(--grid);color:var(--ink);border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .add:hover{border-color:var(--btn);color:var(--btn)}
+
+  .panel{background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:15px;margin-bottom:14px;box-shadow:0 6px 20px var(--shadow)}
+  .panel h3{margin:0 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}
+  .drop{border:2px dashed var(--grid);border-radius:11px;padding:20px 14px;text-align:center;color:var(--muted);cursor:pointer;font-size:13px}
+  .drop:hover{border-color:var(--focus);color:var(--focus)}
+  .drop b{color:var(--ink)}
+  .busy{font-size:12px;color:var(--focus);margin-top:8px;display:none}
+  .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+  .thumb{position:relative;aspect-ratio:1;border:1px solid var(--grid);border-radius:9px;overflow:hidden;background:var(--cell)}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.72);color:#fff;border-radius:50%;width:22px;height:22px;line-height:21px;text-align:center;font-size:13px;cursor:pointer}
+  .thumb .num{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:11px;font-weight:700;padding:0 5px}
+  .thumb .mvbar{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.55)}
+  .thumb .mv{flex:1;background:transparent;border:none;color:#fff;font-size:20px;line-height:1;padding:5px 0;cursor:pointer}
+  .thumb .mv:hover{background:rgba(255,255,255,.18)}
+  .thumb .mv.ph{cursor:default;visibility:hidden}
+
+  .gen{width:100%;background:var(--btn);color:var(--btntext);font-size:15px;font-weight:700;border:none;border-radius:11px;padding:14px;cursor:pointer;box-shadow:0 6px 20px var(--shadow)}
+  .gen:hover{filter:brightness(1.07)}
+  .note{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
+
+  .hist-item{display:flex;align-items:center;gap:10px;background:var(--cell);border:1px solid var(--grid);border-radius:10px;padding:10px 12px;margin-bottom:9px;flex-wrap:wrap}
+  .hist-item .info{flex:1;min-width:150px}
+  .hist-item .t{font-size:13px;font-weight:700}
+  .hist-item .t .ct{font-weight:600;color:var(--muted);font-size:12px;margin-left:4px}
+  .hist-item .m{font-size:11px;color:var(--muted);margin-top:2px}
+  .hist-item .m .loc{color:var(--warn);font-weight:700}
+  .hist-item .amt{font-size:13px;font-weight:700;color:var(--calctext);white-space:nowrap}
+  .hist-item.wait{opacity:.55;pointer-events:none}
+  .ic{background:var(--field);border:1px solid var(--grid);color:var(--ink);border-radius:7px;padding:7px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+  .ic:hover{border-color:var(--focus);color:var(--focus)}
+  .ic.d{color:var(--danger)}
+  .empty{font-size:12px;color:var(--muted);text-align:center;padding:14px}
+
+  .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .field input{background:var(--field);border:1px solid var(--grid);color:var(--ink);border-radius:8px;padding:10px;font-size:14px;font-family:inherit;text-transform:none;letter-spacing:0;font-weight:400}
+  .field input:focus{outline:none;border-color:var(--focus)}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .sep{border:none;border-top:1px solid var(--grid);margin:14px 0}
+  .cfgstate{font-size:13px;line-height:1.5;margin-bottom:12px}
+  .cfgstate b.g{color:var(--calctext)}
+  .cfgstate b.w{color:var(--warn)}
+
+  .gate{max-width:420px;margin:7vh auto 0}
+  .gatebox{background:var(--surface);border:1px solid var(--grid);border-radius:14px;padding:22px;box-shadow:0 6px 20px var(--shadow)}
+  .gatebox .brand{font-size:18px;margin-bottom:18px}
+  .gatebox .field input{font-size:16px;padding:12px}
+  .gatebox .msg{font-size:13px;margin-top:10px;min-height:18px;color:var(--danger);font-weight:600}
+  .gatebox details{margin-top:18px;border-top:1px solid var(--grid);padding-top:12px}
+  .gatebox summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:12px}
+  .gatebox textarea{width:100%;height:96px;font-size:11px;font-family:Menlo,Consolas,monospace;background:var(--field);color:var(--ink);border:1px solid var(--grid);border-radius:8px;padding:8px;resize:vertical}
+
+  @media(min-width:781px){
+    .wrap{max-width:1240px}
+    .sheet{table-layout:fixed}
+    .sheet th:nth-child(1),.line td:nth-child(1){width:34px}
+    .sheet th:nth-child(5),.line td:nth-child(5){width:74px}
+    .line td:nth-child(5) input{font-size:12px}
+    .sheet th:nth-child(6),.line td:nth-child(6){width:96px}
+    .sheet th:nth-child(7),.line td:nth-child(7){width:25%}
+    .line td:nth-child(7) input{font-size:12.5px}
+    .sheet th:nth-child(9),.line td:nth-child(9){width:46px}
+  }
+  @media(max-width:780px){
+    .sheet thead{display:none}
+    .sheet tbody{display:block}
+    .line{display:block;border:1px solid var(--grid);border-radius:11px;margin:10px;background:var(--cell);overflow:hidden}
+    .line td{display:flex;align-items:center;justify-content:space-between;gap:12px;border:none;border-bottom:1px solid var(--grid);padding:4px 12px}
+    .line td:last-child{border-bottom:none}
+    .line td::before{content:attr(data-l);font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;flex:none;white-space:nowrap}
+    .line .rownum{display:none}
+    .line td[data-l="Utilitate"]{background:var(--head)}
+    .line td[data-l="Utilitate"]::before{color:var(--headtext)}
+    .line td[data-l="Utilitate"] input{font-weight:800;font-size:15px;color:var(--headtext)}
+    .sheet input{flex:1;min-width:0;text-align:right;font-size:16px}
+    .sheet input.ctr{text-align:right}
+    .actions{width:auto;justify-content:center;padding:8px}
+    .actions::before{display:none}
+    .del{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border-radius:8px;background:rgba(192,57,43,.12);color:var(--danger);font-weight:700;white-space:nowrap}
+    .del:hover{background:rgba(192,57,43,.24)}
+    .del .dl{display:inline}
+    .sheet tfoot,.sheet tfoot tr{display:block}
+    .totalrow{display:flex;justify-content:space-between;align-items:center;background:var(--totbg);margin:10px;border-radius:11px;padding:13px}
+    .totalrow td{display:none;border:none;background:transparent;padding:0}
+    .totalrow td.totlabel,.totalrow td.totval{display:block}
+    .addbar{margin-top:0}
+    .title{font-size:16px}
+    select,.field input{font-size:16px}
+    .brand span.txt{display:none}
+    .hist-item .info{flex:1 1 100%}
+    .hist-item .amt{flex:1}
+  }
+  [data-theme="dark"] .del{background:rgba(255,107,107,.12)}
+  [data-theme="dark"] .del:hover{background:rgba(255,107,107,.26)}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" style="display:none">
+  <div class="gatebox">
+    <div class="brand"><span class="sq"></span>Decont Cheltuieli</div>
+    <div id="gateLogin">
+      <label class="field">Utilizator<input id="lgUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="field">PIN<input id="lgPin" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <button class="gen" id="lgBtn" onclick="login()">Intra</button>
+      <div class="msg" id="lgMsg"></div>
+    </div>
+    <details id="gateSetup">
+      <summary>Prima configurare (o singura data)</summary>
+      <div id="suForm">
+        <label class="field">Utilizator GitHub<input id="cfgOwner" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label class="field">Repo privat pentru date<input id="cfgRepo" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label class="field">Cod de acces GitHub (token)<input id="cfgToken" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_..."></label>
+        <label class="field">Utilizator pentru login<input id="suUser" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label class="field">PIN pentru login<input id="suPin" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false"></label>
+        <button class="tg" id="suBtn" onclick="setup()">Configureaza</button>
+        <div class="msg" id="suMsg"></div>
+      </div>
+      <div id="suOut" style="display:none">
+        <div class="note" style="margin:0 0 8px">Configurat pe acest dispozitiv. Ca loginul sa mearga si pe celelalte, fisierul <b>acces.json</b> de mai jos trebuie urcat langa aplicatie (contine codul de acces criptat cu utilizatorul si PIN-ul).</div>
+        <textarea id="suBox" readonly></textarea>
+        <div class="btnrow" style="margin-top:8px">
+          <button class="tg" onclick="downloadAccess()">Descarca acces.json</button>
+          <button class="tg" onclick="showGate()">Gata, deschide aplicatia</button>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+
+  <div class="appbar">
+    <div class="brand"><span class="sq"></span><span class="txt">Decont Cheltuieli</span></div>
+    <span class="grow"></span>
+    <button class="pill off" id="syncPill" onclick="goCfg()" title="Starea sincronizarii"><span class="dot"></span><span id="syncTxt">Neconectat</span></button>
+    <button class="tg" id="tgBtn" onclick="toggleTheme()">Dark</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="grp">
+      <span class="lbl">Contract</span>
+      <select id="contract"></select>
+      <button class="tg" onclick="addContract()" title="Adauga un contract nou">+</button>
+    </div>
+    <div class="grp">
+      <span class="lbl">Perioada</span>
+      <select id="month"></select>
+      <select id="year"></select>
+    </div>
+    <span class="grow"></span>
+    <button class="tg" onclick="newDecont(false)" title="Porneste decontul lunii urmatoare, cu indexurile preluate din ultimul">Decont nou</button>
+  </div>
+
+  <div class="sheetwrap" id="sheetwrap">
+    <input class="title" id="titlu" value="">
+    <table class="sheet">
+      <thead>
+        <tr>
+          <th></th>
+          <th class="l">Utilitati / Consum</th>
+          <th>Index vechi</th>
+          <th>Index nou</th>
+          <th>Cantitate</th>
+          <th>Unitate masura</th>
+          <th class="l">Factura aferenta consum</th>
+          <th>Suma de plata</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="lines"></tbody>
+      <tfoot>
+        <tr class="totalrow">
+          <td class="rn2"></td>
+          <td class="totlabel" colspan="6">Total de plata luna : <span id="perLabel"></span></td>
+          <td class="totval"><span id="total">0,00</span> lei</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="addbar"><button class="add" onclick="addLine();touch()">+ Adauga linie</button></div>
+  </div>
+
+  <div class="panel">
+    <h3>Dovada de plata (max. 5)</h3>
+    <div class="drop" id="dropPay" onclick="document.getElementById('filePay').click()">
+      <b>Click</b> sau trage aici &middot; PDF, JPG sau PNG
+    </div>
+    <input type="file" id="filePay" accept="image/*,application/pdf" multiple style="display:none">
+    <div class="busy" id="busyPay">Se proceseaza PDF-ul...</div>
+    <div class="thumbs" id="thumbsPay"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Factura — anexe (max. 15)</h3>
+    <div class="drop" id="drop" onclick="document.getElementById('file').click()">
+      <b>Click</b> sau trage aici &middot; PDF, JPG sau PNG
+    </div>
+    <input type="file" id="file" accept="image/*,application/pdf" multiple style="display:none">
+    <div class="busy" id="busy">Se proceseaza PDF-ul...</div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <div id="folderBar" style="display:none;margin-bottom:10px">
+    <button class="tg" id="folderBtn" onclick="pickFolder()" style="width:100%;padding:12px">📁 Alege folderul unde vrei sa salvezi</button>
+    <div class="note" id="folderStatus">PDF-urile se vor salva direct în folderul ales, fără descărcare manuală.</div>
+  </div>
+
+  <button class="gen" onclick="genPDF()">Genereaza PDF</button>
+  <div class="note">Tot ce scrii se salveaza automat. La „Genereaza PDF" decontul intra in istoric si se urca online, ca sa il vezi de pe orice dispozitiv.</div>
+
+  <div class="panel" style="margin-top:14px">
+    <h3>Istoric</h3>
+    <div id="hist"></div>
+  </div>
+
+  <div class="panel" id="cfgPanel">
+    <h3>Sincronizare online</h3>
+    <div class="cfgstate" id="cfgState"></div>
+    <div class="btnrow">
+      <button class="tg" onclick="syncAll(true)">Sincronizeaza acum</button>
+      <button class="tg" onclick="disconnect()">Iesi din cont</button>
+    </div>
+    <hr class="sep">
+    <div class="btnrow"><button class="tg" onclick="document.getElementById('fileImport').click()">Importa istoric vechi (.json)</button></div>
+    <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
+    <div class="note" id="importNote">Pentru deconturile facute cu varianta veche a paginii.</div>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+var jsPDF = window.jspdf.jsPDF;
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ====== setari implicite (fara date personale aici: codul e public) ====== */
+var DEFAULTS={owner:'gogurm-11',repo:'decont-date',branch:'main'};
+var DEFAULT_TITLE='DECONT CHELTUIELI AFERENTE SPATIULUI INCHIRIAT';
+var DEFAULT_CID='contract-1';
+
+var MONTHS=['IANUARIE','FEBRUARIE','MARTIE','APRILIE','MAI','IUNIE','IULIE','AUGUST','SEPTEMBRIE','OCTOMBRIE','NOIEMBRIE','DECEMBRIE'];
+var MABBR=['ian','feb','mar','apr','mai','iun','iul','aug','sept','oct','nov','dec'];
+var MAX_PAY=5, MAX_ANX=15;
+var images=[], payImages=[];
+var cur={cid:DEFAULT_CID,contract:'Contract 1'};
+var dirty=false;
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function pad2(n){return (n<10?'0':'')+n;}
+function lsGet(k,def){try{var v=localStorage.getItem(k);return v==null?def:JSON.parse(v);}catch(e){return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function debounce(fn,ms){var t;return function(){clearTimeout(t);t=setTimeout(fn,ms);};}
+function slug(s){s=String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return s||'contract';}
+function normTxt(s){return String(s||'').replace(/\s+/g,' ').trim().toUpperCase();}
+
+/* ====== tema ====== */
+try{var st=localStorage.getItem('decontTheme');if(st)document.documentElement.setAttribute('data-theme',st);}catch(e){}
+function themeNow(){return document.documentElement.getAttribute('data-theme')||'light';}
+function updTgBtn(){$('tgBtn').textContent=themeNow()==='light'?'Dark':'Light';}
+function toggleTheme(){var nx=themeNow()==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',nx);try{localStorage.setItem('decontTheme',nx);}catch(e){}updTgBtn();}
+
+/* ====== perioada ====== */
+function initPeriod(){
+  var now=new Date(), ms=$('month'), ys=$('year');
+  MONTHS.forEach(function(n,i){var o=document.createElement('option');o.value=i;o.textContent=n;ms.appendChild(o);});
+  for(var y=now.getFullYear()-2;y<=now.getFullYear()+1;y++){var o=document.createElement('option');o.value=y;o.textContent=y;ys.appendChild(o);}
+  ms.addEventListener('change',function(){updPeriod();touch();});
+  ys.addEventListener('change',function(){updPeriod();touch();});
+  setPeriod(now.getFullYear(),now.getMonth());
+}
+function setPeriod(y,m){
+  var ys=$('year'), found=false;
+  for(var i=0;i<ys.options.length;i++){if(+ys.options[i].value===+y)found=true;}
+  if(!found){var o=document.createElement('option');o.value=y;o.textContent=y;ys.appendChild(o);}
+  ys.value=y; $('month').value=m; updPeriod();
+}
+function periodStr(){return MONTHS[+$('month').value]+' '+$('year').value;}
+function updPeriod(){$('perLabel').textContent=periodStr();}
+
+/* ====== linii ====== */
+function lineEl(d){
+  d=d||{};
+  var el=document.createElement('tr'); el.className='line';
+  el.innerHTML=
+    '<td class="rownum"></td>'+
+    '<td data-l="Utilitate"><input class="util txt" value="'+esc(d.util)+'" placeholder="ex: GAZ"></td>'+
+    '<td data-l="Index vechi"><input class="iv num" inputmode="decimal" value="'+esc(d.iv)+'" oninput="recalc(this)" placeholder="— de scris"></td>'+
+    '<td data-l="Index nou"><input class="inou num" inputmode="decimal" value="'+esc(d.inou)+'" oninput="recalc(this)" placeholder="— de scris"></td>'+
+    '<td class="calc" data-l="Cantitate"><input class="cant num" value="'+esc(d.cant)+'" oninput="this.dataset.m=this.value.trim()===\'\'?\'\':1;calcAll()" placeholder="auto"></td>'+
+    '<td data-l="U.M."><input class="um ctr" value="'+esc(d.um)+'" placeholder="— de scris"></td>'+
+    '<td data-l="Factura"><input class="fact txt" value="'+esc(d.fact)+'" placeholder="— nr / data"></td>'+
+    '<td data-l="Suma de plata"><input class="suma num" inputmode="decimal" value="'+esc(d.suma)+'" oninput="calcAll()" placeholder="0,00"></td>'+
+    '<td class="actions"><button class="del" title="Sterge" onclick="this.closest(\'.line\').remove();calcAll();touch()">&times;<span class="dl"> Sterge</span></button></td>';
+  var c=el.querySelector('.cant');
+  if(has(c.value) && !(has(d.iv)&&has(d.inou)&&num(d.inou)-num(d.iv)===num(d.cant))) c.dataset.m=1;
+  return el;
+}
+function addLine(d){$('lines').appendChild(lineEl(d));calcAll();}
+function num(v){var n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?0:n;}
+function has(v){v=String(v==null?'':v).trim();return v!=='' && v!=='-';}
+function fmt(n){n=Math.round(n*100)/100;return Number.isInteger(n)?String(n):n.toFixed(2).replace('.',',');}
+function money(n){return n.toFixed(2).replace('.',',');}
+
+function recalc(el){
+  var L=el.closest('.line');
+  var iv=L.querySelector('.iv').value, inou=L.querySelector('.inou').value, cant=L.querySelector('.cant');
+  if(cant.dataset.m!=='1' && has(iv) && has(inou)) cant.value=fmt(num(inou)-num(iv));
+  calcAll();
+}
+function calcAll(){
+  var t=0; document.querySelectorAll('.suma').forEach(function(s){t+=num(s.value);});
+  $('total').textContent=money(t);
+}
+function collectRows(){
+  var rows=[];
+  document.querySelectorAll('.line').forEach(function(L){
+    rows.push({
+      util:L.querySelector('.util').value, iv:L.querySelector('.iv').value, inou:L.querySelector('.inou').value,
+      cant:L.querySelector('.cant').value, um:L.querySelector('.um').value,
+      fact:L.querySelector('.fact').value, suma:L.querySelector('.suma').value
+    });
+  });
+  return rows;
+}
+
+/* ====== fisiere: anexe (images) si dovada (payImages) ====== */
+function setupZone(dropId,inputId,busyId,thumbsId,getArr,max){
+  var drop=$(dropId);
+  $(inputId).addEventListener('change',function(e){handleFiles(e.target.files,getArr,max,busyId,thumbsId).then(function(){e.target.value='';});});
+  ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.style.borderColor='var(--focus)';});});
+  ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.style.borderColor='var(--grid)';});});
+  drop.addEventListener('drop',function(e){handleFiles(e.dataTransfer.files,getArr,max,busyId,thumbsId);});
+}
+function readDataURL(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(e){res(e.target.result);};r.onerror=rej;r.readAsDataURL(blob);});}
+function normImg(src){
+  return new Promise(function(res){
+    var im=new Image();
+    im.onload=function(){
+      var MAXD=2200, w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,MAXD/Math.max(w,h));
+      w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
+      var c=document.createElement('canvas'); c.width=w; c.height=h;
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
+      res(c.toDataURL('image/jpeg',0.85));
+    };
+    im.onerror=function(){res(null);};
+    im.src=src;
+  });
+}
+async function handleFiles(files,getArr,max,busyId,thumbsId){
+  var arr=getArr(), list=Array.prototype.slice.call(files);
+  for(var i=0;i<list.length;i++){
+    var f=list[i];
+    if(arr.length>=max){alert('Maxim '+max+' fisiere in aceasta zona.');break;}
+    if(f.type==='application/pdf' || /\.pdf$/i.test(f.name)){await pdfToJpg(f,arr,max,busyId);}
+    else if(f.type.indexOf('image/')===0 || /\.(jpe?g|png|webp|heic)$/i.test(f.name)){
+      var d=null; try{d=await normImg(await readDataURL(f));}catch(e){}
+      if(d){if(arr.length<max)arr.push(d);} else alert('Nu am putut citi poza: '+f.name);
+    }
+  }
+  renderZone(thumbsId); imagesChanged();
+}
+async function pdfToJpg(file,arr,max,busyId){
+  var busy=$(busyId); busy.style.display='block';
+  try{
+    var buf=await file.arrayBuffer();
+    var pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    for(var i=1;i<=pdf.numPages && arr.length<max;i++){
+      var page=await pdf.getPage(i);
+      var vp=page.getViewport({scale:2});
+      var c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
+      await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      arr.push(c.toDataURL('image/jpeg',0.82));
+    }
+  }catch(e){alert('Nu am putut citi PDF-ul.');}
+  busy.style.display='none';
+}
+function arrOf(thumbsId){return thumbsId==='thumbsPay'?payImages:images;}
+function renderZone(thumbsId){
+  var arr=arrOf(thumbsId), c=$(thumbsId); c.innerHTML='';
+  arr.forEach(function(src,i){
+    var d=document.createElement('div'); d.className='thumb';
+    var left=i>0?'<button class="mv" title="Muta stanga" onclick="moveIn(\''+thumbsId+'\','+i+',-1)">&#8249;</button>':'<span class="mv ph"></span>';
+    var right=i<arr.length-1?'<button class="mv" title="Muta dreapta" onclick="moveIn(\''+thumbsId+'\','+i+',1)">&#8250;</button>':'<span class="mv ph"></span>';
+    d.innerHTML='<img src="'+src+'">'+
+      '<div class="x" title="Sterge" onclick="delIn(\''+thumbsId+'\','+i+')">&times;</div>'+
+      '<div class="num">'+(i+1)+'</div>'+
+      '<div class="mvbar">'+left+right+'</div>';
+    c.appendChild(d);
+  });
+}
+function moveIn(thumbsId,i,dir){var a=arrOf(thumbsId);var j=i+dir;if(j<0||j>=a.length)return;var t=a[i];a[i]=a[j];a[j]=t;renderZone(thumbsId);imagesChanged();}
+function delIn(thumbsId,i){var a=arrOf(thumbsId);a.splice(i,1);renderZone(thumbsId);imagesChanged();}
+function renderThumbs(){renderZone('thumbs');renderZone('thumbsPay');}
+
+setupZone('drop','file','busy','thumbs',function(){return images;},MAX_ANX);
+setupZone('dropPay','filePay','busyPay','thumbsPay',function(){return payImages;},MAX_PAY);
+
+/* ====== PDF (acelasi aspect ca deconturile vechi) ====== */
+function buildPDF(data){
+  var doc=new jsPDF({unit:'mm',format:'a4'});
+  var W=210, M=14;
+  doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(20,28,40);
+  doc.text(doc.splitTextToSize(data.titlu||'',W-2*M),W/2,18,{align:'center'});
+  doc.setDrawColor(180,190,205); doc.setLineWidth(.3); doc.line(M,25,W-M,25);
+  var body=(data.rows||[]).map(function(r){return [r.util,(r.iv||'-'),(r.inou||'-'),(r.cant||'-'),(r.um||'-'),(r.fact||'-'),(r.suma||'-')];});
+  doc.autoTable({
+    startY:30,
+    head:[['UTILITATI / CONSUM','INDEX VECHI','INDEX NOU','CANTITATE','U.M.','FACTURA AFERENTA','SUMA DE PLATA']],
+    body:body,
+    theme:'grid',
+    styles:{font:'helvetica',fontSize:8.5,cellPadding:2.6,lineColor:[200,206,214],lineWidth:.2,textColor:[35,42,56],valign:'middle'},
+    headStyles:{fillColor:[207,224,243],textColor:[20,28,40],fontStyle:'bold',fontSize:7.5,halign:'center'},
+    columnStyles:{0:{fontStyle:'bold',cellWidth:26},1:{halign:'center'},2:{halign:'center'},3:{halign:'center'},4:{halign:'center'},5:{cellWidth:42},6:{halign:'right',fontStyle:'bold'}},
+    margin:{left:M,right:M}
+  });
+  var y=doc.lastAutoTable.finalY;
+  doc.setFillColor(207,224,243); doc.setDrawColor(200,206,214); doc.setLineWidth(.2);
+  doc.rect(M,y,W-2*M,11,'FD');
+  doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(19,32,58);
+  doc.text('TOTAL DE PLATA LUNA : '+String(data.per||'').toUpperCase(),M+4,y+7.2);
+  doc.text(data.total+' lei',W-M-4,y+7.2,{align:'right'});
+  function imgPage(src,caption){
+    doc.addPage();
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(110,120,135);
+    doc.text(caption,W/2,14,{align:'center'});
+    var p=doc.getImageProperties(src);
+    var maxW=W-2*M-4, maxH=255;
+    var w=maxW, h=p.height*w/p.width;
+    if(h>maxH){h=maxH;w=p.width*h/p.height;}
+    var x=(W-w)/2, top=20;
+    doc.setDrawColor(200,206,214); doc.setLineWidth(.3); doc.rect(x-2,top-2,w+4,h+4);
+    doc.addImage(src,(p.fileType||'JPEG'),x,top,w,h);
+  }
+  (data.pay||[]).forEach(function(src,i){imgPage(src,'Dovada de plata '+(i+1)+' - decont '+String(data.per).toUpperCase());});
+  (data.images||[]).forEach(function(src,i){imgPage(src,'Factura '+(i+1)+' - anexa decont '+String(data.per).toUpperCase());});
+  var n=doc.getNumberOfPages();
+  for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150,158,170);doc.text(i+' / '+n,W-M,290,{align:'right'});}
+  return doc;
+}
+function pdfName(r){return 'decont_'+MONTHS[r.m]+'_'+r.y+'.pdf';}
+
+/* ====== stocare locala (pe dispozitiv) ====== */
+var _db=null;
+function db(){
+  if(_db)return _db;
+  _db=new Promise(function(res,rej){
+    var r=indexedDB.open('decontApp',1);
+    r.onupgradeneeded=function(e){var d=e.target.result;
+      if(!d.objectStoreNames.contains('recs'))d.createObjectStore('recs',{keyPath:'key'});
+      if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');};
+    r.onsuccess=function(e){res(e.target.result);};
+    r.onerror=function(){_db=null;rej(r.error);};
+  });
+  return _db;
+}
+async function idb(store,mode,fn){
+  var d=await db();
+  return new Promise(function(res,rej){
+    var t=d.transaction(store,mode), rq=fn(t.objectStore(store));
+    t.oncomplete=function(){res(rq?rq.result:undefined);};
+    t.onerror=function(){rej(t.error);}; t.onabort=function(){rej(t.error);};
+  });
+}
+function putLocal(r){return idb('recs','readwrite',function(s){return s.put(r);});}
+function getLocal(k){return idb('recs','readonly',function(s){return s.get(k);}).catch(function(){return undefined;});}
+function delLocal(k){return idb('recs','readwrite',function(s){return s.delete(k);});}
+function allLocal(){return idb('recs','readonly',function(s){return s.getAll();}).catch(function(){return [];});}
+function kvSet(k,v){return idb('kv','readwrite',function(s){return s.put(v,k);});}
+function kvGet(k){return idb('kv','readonly',function(s){return s.get(k);}).catch(function(){return undefined;});}
+
+/* ====== model ====== */
+function recDir(r){return 'deconturi/'+r.cid+'/'+r.y+'-'+pad2(r.m+1)+'_'+MONTHS[r.m];}
+function metaOf(r){
+  return {key:r.key,cid:r.cid,contract:r.contract,y:r.y,m:r.m,per:r.per,titlu:r.titlu,total:r.total,rows:r.rows||[],
+    npay:(r.pay||[]).length,nimg:(r.images||[]).length,createdAt:r.createdAt,updatedAt:r.updatedAt,dir:recDir(r)};
+}
+function collectRec(){
+  var m=+$('month').value, y=+$('year').value, now=new Date().toISOString();
+  return {key:cur.cid+'|'+y+'-'+pad2(m+1),cid:cur.cid,contract:cur.contract,y:y,m:m,per:MONTHS[m]+' '+y,
+    titlu:$('titlu').value,total:$('total').textContent,rows:collectRows(),
+    pay:payImages.slice(),images:images.slice(),createdAt:now,updatedAt:now,synced:false};
+}
+/* lista pentru istoric: ce e online + ce e doar pe dispozitiv */
+async function allMeta(){
+  var map=new Map(), on=cfgOK();
+  if(on)(lsGet('decontIndex',{items:[]}).items||[]).forEach(function(x){map.set(x.key,Object.assign({},x,{where:'cloud'}));});
+  (await allLocal()).forEach(function(r){
+    if(!r.synced || !on) map.set(r.key,Object.assign(metaOf(r),{where:'local'}));
+  });
+  return Array.from(map.values()).sort(function(a,b){return (b.y-a.y)||(b.m-a.m)||String(a.contract).localeCompare(String(b.contract));});
+}
+
+/* ====== contracte ====== */
+function contractsList(metas){
+  var map=new Map();
+  metas.forEach(function(x){if(!map.has(x.cid))map.set(x.cid,{cid:x.cid,contract:x.contract,titlu:x.titlu});});
+  lsGet('decontContracte',[]).forEach(function(c){if(!map.has(c.cid))map.set(c.cid,c);});
+  if(!map.has(cur.cid))map.set(cur.cid,{cid:cur.cid,contract:cur.contract,titlu:DEFAULT_TITLE});
+  return Array.from(map.values());
+}
+async function refreshContracts(metas){
+  metas=metas||await allMeta();
+  var sel=$('contract'), list=contractsList(metas); sel.innerHTML='';
+  list.forEach(function(c){var o=document.createElement('option');o.value=c.cid;o.textContent=c.contract;sel.appendChild(o);});
+  sel.value=cur.cid;
+  return list;
+}
+$('contract').addEventListener('change',async function(){
+  var sel=$('contract'), prev=cur;
+  var list=contractsList(await allMeta()), c=list.find(function(x){return x.cid===sel.value;});
+  if(!c)return;
+  cur={cid:c.cid,contract:c.contract};
+  if(!(await newDecont(false))){cur=prev;sel.value=prev.cid;}
+});
+async function addContract(){
+  var nm=prompt('Numele contractului (ex: numele chiriasului):'); if(!nm)return; nm=nm.trim(); if(!nm)return;
+  var cid=slug(nm), extra=lsGet('decontContracte',[]), prev=cur;
+  if(!extra.some(function(c){return c.cid===cid;})){extra.push({cid:cid,contract:nm,titlu:DEFAULT_TITLE});lsSet('decontContracte',extra);}
+  cur={cid:cid,contract:nm};
+  if(!(await newDecont(false))){cur=prev;}
+  refreshContracts();
+}
+
+/* ====== formular: ciorna salvata automat ====== */
+function applyForm(d){
+  cur={cid:d.cid||DEFAULT_CID,contract:d.contract||'Contract 1'};
+  setPeriod(d.y,d.m);
+  $('titlu').value=d.titlu||DEFAULT_TITLE;
+  $('lines').innerHTML='';
+  (d.rows||[]).forEach(function(r){$('lines').appendChild(lineEl(r));});
+  calcAll();
+}
+function saveDraft(pristine){
+  lsSet('decontDraft',{cid:cur.cid,contract:cur.contract,y:+$('year').value,m:+$('month').value,titlu:$('titlu').value,rows:collectRows(),pristine:!!pristine});
+}
+var saveDraftSoon=debounce(function(){saveDraft(false);},300);
+function touch(){dirty=true;saveDraftSoon();}
+function imagesChanged(){dirty=true;saveDraft(false);kvSet('draftImages',{pay:payImages,images:images}).catch(function(){});}
+$('sheetwrap').addEventListener('input',touch);
+
+var MONTH_RE=/^[a-zA-Z\u0103\u00e2\u00ee\u0219\u021b]{3,10}\.?\s?\d{4}$/;
+function templateRows(rows,y,m){
+  return (rows||[]).map(function(r){
+    if(has(r.inou)) return {util:r.util,iv:r.inou,inou:'',cant:'',um:r.um,fact:'',suma:''};
+    return {util:r.util,iv:r.iv||'',inou:r.inou||'',
+      cant:MONTH_RE.test(String(r.cant||'').trim())?(MABBR[m]+'.'+y):(r.cant||''),
+      um:r.um,fact:/^f[a\u0103]r[a\u0103]/i.test(String(r.fact||'').trim())?r.fact:'',suma:r.suma||''};
+  });
+}
+/* decont nou: luna urmatoare dupa ultimul decont al contractului, cu indexurile preluate */
+async function newDecont(silent){
+  if(!silent && dirty && !confirm('Formularul curent se inlocuieste cu un decont nou. Continui?'))return false;
+  var metas=await allMeta();
+  var last=metas.filter(function(x){return x.cid===cur.cid;})[0];
+  var now=new Date(), y=now.getFullYear(), m=now.getMonth(), rows, titlu;
+  if(last){
+    m=last.m+1; y=last.y; if(m>11){m=0;y++;}
+    rows=templateRows(last.rows,y,m); titlu=last.titlu;
+  }else{
+    var c=contractsList(metas).find(function(x){return x.cid===cur.cid;});
+    rows=[{util:'GAZ',um:'mc'},{util:'CURENT',um:'kWh'},{util:'APA',um:'mc'}];
+    titlu=(c&&c.titlu)||DEFAULT_TITLE;
+  }
+  applyForm({cid:cur.cid,contract:cur.contract,y:y,m:m,titlu:titlu,rows:rows});
+  images=[]; payImages=[]; renderThumbs();
+  kvSet('draftImages',{pay:[],images:[]}).catch(function(){});
+  saveDraft(true); dirty=false;
+  refreshContracts(metas);
+  return true;
+}
+function loadRec(r){
+  applyForm({cid:r.cid,contract:r.contract,y:r.y,m:r.m,titlu:r.titlu,rows:r.rows});
+  images=(r.images||[]).slice(); payImages=(r.pay||[]).slice(); renderThumbs();
+  kvSet('draftImages',{pay:payImages,images:images}).catch(function(){});
+  saveDraft(false); dirty=false; refreshContracts();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ====== genereaza ====== */
+async function genPDF(){
+  var rec=collectRec(), doc;
+  try{doc=buildPDF(rec);}catch(e){alert('Nu am putut genera PDF-ul: '+(e&&e.message||e));return;}
+  var metas=await allMeta(), ex=metas.find(function(x){return x.key===rec.key;});
+  if(ex&&ex.createdAt)rec.createdAt=ex.createdAt;
+  try{await putLocal(rec);}catch(e){alert('Atentie: decontul nu a putut fi salvat in istoric pe acest dispozitiv.');}
+  saveDraft(false); dirty=false;
+  await renderHist(); refreshContracts();
+  await savePDF(doc,pdfName(rec));
+  syncAll(true);
+}
+
+/* salvare PDF: in folder daca e ales; pe telefon prin „Partajeaza"; altfel descarcare */
+var dirHandle=null;
+var FSA=('showDirectoryPicker' in window);
+function isTouch(){try{return window.matchMedia('(pointer:coarse)').matches;}catch(e){return false;}}
+async function savePDF(doc,name){
+  var blob=doc.output('blob');
+  if(dirHandle){
+    try{
+      if(await ensurePerm(dirHandle)){
+        var fh=await dirHandle.getFileHandle(name,{create:true});
+        var w=await fh.createWritable();
+        await w.write(blob); await w.close();
+        flashFolder('✓ Salvat in folder: '+name);
+        return;
+      }
+    }catch(e){}
+  }
+  if(isTouch() && navigator.canShare){
+    try{
+      var f=new File([blob],name,{type:'application/pdf'});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return;}
+    }catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  doc.save(name);
+}
+async function ensurePerm(h){
+  if(!h.queryPermission)return true;
+  var opt={mode:'readwrite'};
+  if(await h.queryPermission(opt)==='granted')return true;
+  return (await h.requestPermission(opt))==='granted';
+}
+async function pickFolder(){
+  try{
+    dirHandle=await window.showDirectoryPicker({mode:'readwrite',startIn:(dirHandle||'desktop')});
+    try{await kvSet('dirHandle',dirHandle);}catch(e){}
+    $('folderBtn').textContent='📁 '+dirHandle.name+' — schimba folder';
+    flashFolder('Folder ales: '+dirHandle.name+'. PDF-urile noi merg direct aici.');
+  }catch(e){}
+}
+function flashFolder(msg){var s=$('folderStatus');if(s)s.textContent=msg;}
+async function restoreFolder(){
+  if(!FSA || isTouch()){$('folderBar').style.display='none';return;}
+  $('folderBar').style.display='block';
+  try{
+    var h=await kvGet('dirHandle');
+    if(h){dirHandle=h;$('folderBtn').textContent='📁 '+h.name+' — schimba folder';flashFolder('Folder memorat: '+h.name+' (se cere o confirmare la prima salvare).');}
+  }catch(e){}
+}
+
+/* ====== GitHub: repo privat cu datele ====== */
+function cfg(){return Object.assign({},DEFAULTS,lsGet('decontCfg',{}));}
+function cfgOK(){var c=cfg();return !!(c.owner&&c.repo&&c.token);}
+async function gh(path,o){
+  o=o||{}; var c=cfg();
+  var h={'Authorization':'Bearer '+c.token,'Accept':o.accept||'application/vnd.github+json'};
+  if(o.body)h['Content-Type']='application/json';
+  var r=await fetch('https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,
+    {method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'});
+  if(!r.ok){var e=new Error('GitHub '+r.status);e.status=r.status;try{e.detail=(await r.json()).message;}catch(_){ }throw e;}
+  return o.raw?r:r.json();
+}
+async function getHead(){
+  var c=cfg(), ref;
+  try{ref=await gh('/git/ref/heads/'+c.branch);}
+  catch(e){
+    if(e.status!==409 && e.status!==404)throw e;
+    /* repo gol: il initializam */
+    await gh('/contents/README.md',{method:'PUT',body:{message:'Initializare',content:btoa('Date Decont Cheltuieli (salvate de aplicatie)\n')}});
+    ref=await gh('/git/ref/heads/'+c.branch);
+  }
+  var commit=await gh('/git/commits/'+ref.object.sha);
+  var tree=await gh('/git/trees/'+commit.tree.sha+'?recursive=1');
+  return {sha:ref.object.sha,treeSha:commit.tree.sha,tree:tree.tree||[]};
+}
+function findPath(head,p){for(var i=0;i<head.tree.length;i++){var t=head.tree[i];if(t.type==='blob'&&t.path===p)return t.sha;}return null;}
+async function blobText(sha){var r=await gh('/git/blobs/'+sha,{raw:true,accept:'application/vnd.github.raw+json'});return r.text();}
+async function blobDataURL(sha,mime){
+  var r=await gh('/git/blobs/'+sha,{raw:true,accept:'application/vnd.github.raw+json'});
+  return readDataURL(new Blob([await r.arrayBuffer()],{type:mime}));
+}
+async function readIndex(head){
+  var sha=findPath(head,'index.json');
+  if(sha){try{var j=JSON.parse(await blobText(sha));if(j&&Array.isArray(j.items))return j;}catch(e){if(e&&e.status)throw e;}}
+  /* lipseste sau e stricat: il refacem din fisierele decont.json */
+  var items=[];
+  for(var i=0;i<head.tree.length;i++){
+    var t=head.tree[i];
+    if(t.type==='blob' && /^deconturi\/[^/]+\/[^/]+\/decont\.json$/.test(t.path)){
+      try{var d=JSON.parse(await blobText(t.sha));
+        if(d&&d.key)items.push({key:d.key,cid:d.cid,contract:d.contract,y:d.y,m:d.m,per:d.per,titlu:d.titlu,total:d.total,rows:d.rows||[],
+          npay:(d.pay||[]).length,nimg:(d.images||[]).length,createdAt:d.createdAt,updatedAt:d.updatedAt,dir:t.path.replace(/\/decont\.json$/,''),pdf:d.pdf});
+      }catch(e){if(e&&e.status)throw e;}
+    }
+  }
+  return {version:1,items:items};
+}
+async function gitSha(bytes){
+  if(!(window.crypto&&crypto.subtle))return null;
+  var head=new TextEncoder().encode('blob '+bytes.length+'\0');
+  var all=new Uint8Array(head.length+bytes.length); all.set(head); all.set(bytes,head.length);
+  var d=new Uint8Array(await crypto.subtle.digest('SHA-1',all)), s='';
+  for(var i=0;i<d.length;i++)s+=(d[i]<16?'0':'')+d[i].toString(16);
+  return s;
+}
+function b64ToBytes(b64){var s=atob(b64),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+function bytesToB64(u){var s='',CH=0x8000;for(var i=0;i<u.length;i+=CH)s+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(s);}
+function dataURLParts(d){var i=d.indexOf(',');return {mime:(d.slice(5,i).split(';')[0])||'image/jpeg',b64:d.slice(i+1)};}
+function extOf(mime){return mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';}
+function mimeOfName(n){return /\.png$/i.test(n)?'image/png':/\.webp$/i.test(n)?'image/webp':'image/jpeg';}
+async function pool(items,n,fn){
+  var i=0;
+  async function worker(){while(i<items.length){var it=items[i++];await fn(it);}}
+  var ws=[];for(var k=0;k<Math.min(n,items.length);k++)ws.push(worker());
+  await Promise.all(ws);
+}
+/* fisierele unui decont, asa cum ajung in repo: poze + PDF + decont.json */
+function recFiles(rec){
+  var dir=recDir(rec), files=[], payNames=[], imgNames=[];
+  (rec.pay||[]).forEach(function(d,i){var p=dataURLParts(d),n='plata-'+pad2(i+1)+'.'+extOf(p.mime);payNames.push(n);files.push({path:dir+'/'+n,b64:p.b64});});
+  (rec.images||[]).forEach(function(d,i){var p=dataURLParts(d),n='factura-'+pad2(i+1)+'.'+extOf(p.mime);imgNames.push(n);files.push({path:dir+'/'+n,b64:p.b64});});
+  var pn=pdfName(rec);
+  files.push({path:dir+'/'+pn,b64:bytesToB64(new Uint8Array(buildPDF(rec).output('arraybuffer')))});
+  var meta=Object.assign(metaOf(rec),{pdf:pn});
+  files.push({path:dir+'/decont.json',text:JSON.stringify(Object.assign({},meta,{pay:payNames,images:imgNames}),null,1)});
+  return {dir:dir,files:files,meta:meta};
+}
+async function commitTree(head,entries,msg){
+  var tree=await gh('/git/trees',{method:'POST',body:{base_tree:head.treeSha,tree:entries}});
+  var commit=await gh('/git/commits',{method:'POST',body:{message:msg,tree:tree.sha,parents:[head.sha]}});
+  try{await gh('/git/refs/heads/'+cfg().branch,{method:'PATCH',body:{sha:commit.sha}});return true;}
+  catch(e){if(e.status===422||e.status===409)return false;throw e;}
+}
+async function pushRecord(rec,onProg){
+  var pack=recFiles(rec), uploaded={}, bin=pack.files.filter(function(f){return f.b64!=null;});
+  for(var attempt=0;attempt<4;attempt++){
+    var head=await getHead(), have={}, done=0;
+    head.tree.forEach(function(t){have[t.sha]=1;});
+    await pool(bin,3,async function(f){
+      if(!f.sha)f.sha=await gitSha(b64ToBytes(f.b64));
+      if(!(f.sha&&(have[f.sha]||uploaded[f.sha]))){
+        var b=await gh('/git/blobs',{method:'POST',body:{content:f.b64,encoding:'base64'}});
+        f.sha=b.sha; uploaded[b.sha]=1;
+      }
+      done++; if(onProg)onProg(done,bin.length);
+    });
+    var entries=[], keep={};
+    pack.files.forEach(function(f){
+      keep[f.path]=1;
+      if(f.b64!=null)entries.push({path:f.path,mode:'100644',type:'blob',sha:f.sha});
+      else entries.push({path:f.path,mode:'100644',type:'blob',content:f.text});
+    });
+    head.tree.forEach(function(t){if(t.type==='blob'&&t.path.indexOf(pack.dir+'/')===0&&!keep[t.path])entries.push({path:t.path,mode:'100644',type:'blob',sha:null});});
+    var idx=await readIndex(head);
+    idx.items=idx.items.filter(function(x){return x.key!==rec.key;}); idx.items.push(pack.meta);
+    idx.version=1; idx.updatedAt=new Date().toISOString();
+    entries.push({path:'index.json',mode:'100644',type:'blob',content:JSON.stringify(idx,null,1)});
+    if(await commitTree(head,entries,'Decont '+rec.contract+' - '+rec.per)){lsSet('decontIndex',idx);return;}
+  }
+  throw new Error('Nu am putut salva online (conflict). Incearca din nou.');
+}
+async function removeRemote(meta){
+  for(var attempt=0;attempt<4;attempt++){
+    var head=await getHead(), dir=meta.dir||recDir(meta), entries=[];
+    head.tree.forEach(function(t){if(t.type==='blob'&&t.path.indexOf(dir+'/')===0)entries.push({path:t.path,mode:'100644',type:'blob',sha:null});});
+    var idx=await readIndex(head);
+    idx.items=idx.items.filter(function(x){return x.key!==meta.key;}); idx.updatedAt=new Date().toISOString();
+    entries.push({path:'index.json',mode:'100644',type:'blob',content:JSON.stringify(idx,null,1)});
+    if(await commitTree(head,entries,'Sterge decont '+meta.contract+' - '+meta.per)){lsSet('decontIndex',idx);return;}
+  }
+  throw new Error('Nu am putut sterge online. Incearca din nou.');
+}
+/* decontul complet (cu poze): din memoria dispozitivului sau descarcat din repo */
+async function fetchRecord(meta){
+  var loc=await getLocal(meta.key);
+  if(loc&&(!loc.synced||loc.updatedAt===meta.updatedAt||!cfgOK()))return loc;
+  var head=await getHead(), dir=meta.dir||recDir(meta);
+  var jsha=findPath(head,dir+'/decont.json');
+  if(!jsha)throw new Error('Decontul nu a fost gasit online.');
+  var j=JSON.parse(await blobText(jsha));
+  async function load(names){
+    var out=[];
+    for(var i=0;i<(names||[]).length;i++){var s=findPath(head,dir+'/'+names[i]);if(s)out.push(await blobDataURL(s,mimeOfName(names[i])));}
+    return out;
+  }
+  var rec=Object.assign({},j,{pay:await load(j.pay),images:await load(j.images),synced:true});
+  try{await putLocal(rec);}catch(e){}
+  return rec;
+}
+
+/* ====== sincronizare ====== */
+var syncing=false, lastSync=0, syncAgain=false;
+function setSync(state,text){var p=$('syncPill');p.className='pill '+state;$('syncTxt').textContent=text;p.title=text;}
+function errText(e){
+  if(e&&e.status===401)return 'Cod de acces invalid sau expirat';
+  if(e&&e.status===403)return 'Acces refuzat de GitHub';
+  if(e&&e.status===404)return 'Repo negasit sau fara acces';
+  if(e&&e.status)return 'Eroare GitHub '+e.status;
+  if(!navigator.onLine||(e&&e.name==='TypeError'))return 'Fara internet — salvat pe dispozitiv';
+  return (e&&e.message)||'Eroare la sincronizare';
+}
+async function syncAll(force){
+  if(!cfgOK()){setSync('off','Neconectat');return;}
+  if(syncing){if(force)syncAgain=true;return;}
+  if(!force && Date.now()-lastSync<60000)return;
+  syncing=true; setSync('busy','Se sincronizeaza…');
+  try{
+    var head=await getHead(), idx=await readIndex(head);
+    lsSet('decontIndex',idx);
+    var local=await allLocal(), rmap={};
+    idx.items.forEach(function(x){rmap[x.key]=x;});
+    for(var i=0;i<local.length;i++){
+      var r=local[i]; if(r.synced)continue;
+      var rm=rmap[r.key];
+      if(rm&&rm.updatedAt>r.updatedAt){await delLocal(r.key);r._gone=true;continue;} /* online e o varianta mai noua */
+      await pushRecord(r,(function(per){return function(d,t){setSync('busy','Se urca '+per+' ('+d+'/'+t+')…');};})(r.per));
+      r.synced=true; await putLocal(r);
+    }
+    /* curata copiile locale care nu mai corespund cu ce e online */
+    idx=lsGet('decontIndex',idx); rmap={};
+    idx.items.forEach(function(x){rmap[x.key]=x;});
+    for(var k=0;k<local.length;k++){
+      var q=local[k]; if(q._gone||!q.synced)continue;
+      var m2=rmap[q.key];
+      if(!m2||m2.updatedAt!==q.updatedAt)await delLocal(q.key);
+    }
+    lastSync=Date.now();
+    setSync('ok','Sincronizat '+new Date().toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}));
+    await afterSync();
+  }catch(e){
+    console.error(e); setSync('err',errText(e));
+  }
+  syncing=false; renderHist(); renderCfg();
+  if(syncAgain){syncAgain=false;syncAll(true);}
+}
+/* pe un dispozitiv nou: dupa prima sincronizare, formularul gol devine decontul lunii urmatoare */
+async function afterSync(){
+  var d=lsGet('decontDraft',null), metas=await allMeta();
+  if(d&&d.pristine&&!dirty&&metas.length){
+    if(cur.cid===DEFAULT_CID && !metas.some(function(x){return x.cid===cur.cid;}))cur={cid:metas[0].cid,contract:metas[0].contract};
+    await newDecont(true);
+  }else await refreshContracts(metas);
+}
+
+/* ====== istoric ====== */
+async function renderHist(){
+  var list=await allMeta(), c=$('hist'), on=cfgOK();
+  if(!list.length){c.innerHTML='<div class="empty">Niciun decont generat inca.</div>';return;}
+  c.innerHTML='';
+  list.forEach(function(r){
+    var el=document.createElement('div'); el.className='hist-item';
+    var d=r.updatedAt?new Date(r.updatedAt).toLocaleDateString('ro-RO'):'';
+    var where=r.where==='cloud'?'☁ salvat online':('<span class="loc">'+(on?'se urca la urmatoarea sincronizare':'doar pe acest dispozitiv')+'</span>');
+    el.innerHTML='<div class="info"><div class="t">'+esc(r.per)+'<span class="ct">'+esc(r.contract)+'</span></div>'+
+      '<div class="m">'+d+' &middot; '+(r.rows||[]).length+' linii &middot; '+(r.npay||0)+' dovezi &middot; '+(r.nimg||0)+' anexe &middot; '+where+'</div></div>'+
+      '<div class="amt">'+esc(r.total)+' lei</div>'+
+      '<button class="ic" title="Descarca PDF-ul">PDF</button>'+
+      '<button class="ic" title="Incarca in formular">&#8635;</button>'+
+      '<button class="ic d" title="Sterge">&times;</button>';
+    var btns=el.querySelectorAll('button');
+    async function withRec(fn){
+      el.classList.add('wait');
+      try{var rec=await fetchRecord(r);el.classList.remove('wait');await fn(rec);}
+      catch(e){el.classList.remove('wait');alert('Nu am putut deschide decontul: '+errText(e));}
+    }
+    btns[0].onclick=function(){withRec(function(rec){return savePDF(buildPDF(rec),pdfName(rec));});};
+    btns[1].onclick=function(){
+      if(dirty && !confirm('Formularul curent se inlocuieste cu decontul din istoric. Continui?'))return;
+      withRec(function(rec){loadRec(rec);});
+    };
+    btns[2].onclick=async function(){
+      if(!confirm('Stergi decontul '+r.per+' ('+r.contract+') din istoric'+(r.where==='cloud'?' de pe toate dispozitivele':'')+'?'))return;
+      el.classList.add('wait');
+      try{
+        if(r.where==='cloud'&&cfgOK())await removeRemote(r);
+        await delLocal(r.key);
+      }catch(e){alert('Nu am putut sterge: '+errText(e));}
+      renderHist(); refreshContracts();
+    };
+    c.appendChild(el);
+  });
+}
+
+/* ====== panoul de sincronizare ====== */
+function goCfg(){if(cfgOK())syncAll(true);$('cfgPanel').scrollIntoView({behavior:'smooth',block:'center'});}
+function renderCfg(){
+  var c=cfg(), on=cfgOK();
+  if(on)$('cfgState').innerHTML='<b class="g">Conectat.</b> Deconturile se salveaza online si apar pe toate dispozitivele pe care intri in cont.';
+  else{
+    $('cfgState').innerHTML='<b class="w">Neconectat.</b>';
+    $('cfgOwner').value=c.owner||''; $('cfgRepo').value=c.repo||'';
+  }
+}
+function showGate(){
+  var on=cfgOK();
+  $('gate').style.display=on?'none':'block';
+  $('app').style.display=on?'':'none';
+  if(on){$('suOut').style.display='none';$('suForm').style.display='block';$('gateSetup').open=false;}
+}
+function disconnect(){
+  if(!confirm('Iesi din cont pe acest dispozitiv? Datele raman online; intri la loc cu utilizatorul si PIN-ul.'))return;
+  var c=cfg(); lsSet('decontCfg',{owner:c.owner,repo:c.repo}); lsDel('decontIndex');
+  setSync('off','Neconectat'); renderCfg(); showGate(); renderHist();
+}
+
+/* ====== login cu utilizator + PIN ======
+   Codul de acces GitHub sta criptat in acces.json (langa aplicatie); cheia se obtine din utilizator + PIN.
+   Utilizatorul si PIN-ul nu sunt scrise nicaieri in cod. */
+var KDF_ITER=1000000;
+async function deriveKey(user,pin,salt,iter){
+  var secret=new TextEncoder().encode(String(user).trim().toLowerCase()+'\n'+String(pin).trim());
+  var mat=await crypto.subtle.importKey('raw',secret,'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:iter,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function sealAccess(user,pin,obj){
+  var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  var key=await deriveKey(user,pin,salt,KDF_ITER);
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(obj))));
+  return {v:1,iter:KDF_ITER,salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(ct)};
+}
+async function openAccess(user,pin,box){
+  var key=await deriveKey(user,pin,b64ToBytes(box.salt),box.iter);
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(box.iv)},key,b64ToBytes(box.data));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function fetchAccess(){
+  var r=await fetch('acces.json',{cache:'no-store'});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error('http '+r.status);
+  try{var j=await r.json();return (j&&j.data&&j.salt&&j.iv&&j.iter)?j:null;}catch(e){return null;}
+}
+var loggingIn=false;
+async function login(){
+  if(loggingIn)return;
+  var u=$('lgUser').value, p=$('lgPin').value, msg=$('lgMsg');
+  if(!u.trim()||!p.trim()){msg.textContent='Scrie utilizatorul si PIN-ul.';return;}
+  if(!(window.crypto&&crypto.subtle)){msg.textContent='Browserul acesta nu permite loginul (deschide pagina prin https).';return;}
+  loggingIn=true; $('lgBtn').textContent='Se verifica…'; msg.textContent='';
+  try{
+    var box;
+    try{box=await fetchAccess();}catch(e){msg.textContent='Nu am putut verifica. Ai internet?';return;}
+    if(!box){msg.textContent='Aplicatia nu este configurata inca.';$('gateSetup').open=true;return;}
+    var a;
+    try{a=await openAccess(u,p,box);}catch(e){msg.textContent='Utilizator sau PIN gresit.';return;}
+    lsSet('decontCfg',{owner:a.owner,repo:a.repo,branch:a.branch||'main',token:a.token});
+    $('lgPin').value=''; showGate(); renderCfg(); syncAll(true);
+  }finally{loggingIn=false;$('lgBtn').textContent='Intra';}
+}
+['lgUser','lgPin'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')login();});});
+
+var lastAccess=null;
+async function setup(){
+  var owner=$('cfgOwner').value.trim(), repo=$('cfgRepo').value.trim(), token=$('cfgToken').value.trim();
+  var user=$('suUser').value.trim(), pin=$('suPin').value.trim(), msg=$('suMsg');
+  if(!owner||!repo||!token||!user||!pin){msg.textContent='Completeaza toate campurile.';return;}
+  if(pin.length<4){msg.textContent='PIN-ul trebuie sa aiba cel putin 4 caractere.';return;}
+  if(!(window.crypto&&crypto.subtle)){msg.textContent='Browserul acesta nu permite criptarea (deschide pagina prin https).';return;}
+  msg.textContent=''; $('suBtn').textContent='Se verifica…';
+  var old=lsGet('decontCfg',{});
+  lsSet('decontCfg',{owner:owner,repo:repo,branch:DEFAULTS.branch,token:token});
+  try{
+    var info=await gh('');
+    if(info.private!==true)throw new Error('Repo-ul „'+repo+'" nu este privat. Facturile nu se urca intr-un repo public.');
+    if(info.permissions&&info.permissions.push===false)throw new Error('Codul de acces nu are drept de scriere in repo (Contents: Read and write).');
+    lastAccess=await sealAccess(user,pin,{owner:owner,repo:repo,branch:DEFAULTS.branch,token:token});
+  }catch(e){
+    lsSet('decontCfg',{owner:owner,repo:repo}); if(old.token&&old.owner===owner&&old.repo===repo)lsSet('decontCfg',old);
+    msg.textContent=e&&e.status?('Nu m-am putut conecta: '+errText(e)):((e&&e.message)||'Eroare'); $('suBtn').textContent='Configureaza'; return;
+  }
+  $('suBtn').textContent='Configureaza';
+  $('cfgToken').value=''; $('suPin').value='';
+  $('suBox').value=JSON.stringify(lastAccess);
+  $('suForm').style.display='none'; $('suOut').style.display='block';
+  renderCfg(); syncAll(true);
+}
+function downloadAccess(){
+  if(!lastAccess)return;
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(lastAccess)],{type:'application/json'}));
+  a.download='acces.json'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ====== import din varianta veche a paginii ====== */
+function nameFromTitle(t){
+  t=String(t||'').replace(/\s+/g,' ').trim();
+  var i=t.lastIndexOf(' - '); if(i>=0 && t.length-i>5)return t.slice(i+3).trim();
+  var mm=t.match(/CTR\.?\s*(.+)$/i); if(mm)return mm[1].trim();
+  return 'Contract';
+}
+$('fileImport').addEventListener('change',async function(e){
+  var f=e.target.files[0]; e.target.value=''; if(!f)return;
+  var arr; try{arr=JSON.parse(await f.text());}catch(err){alert('Fisierul nu a putut fi citit.');return;}
+  if(arr&&Array.isArray(arr.deconturi))arr=arr.deconturi;
+  if(!Array.isArray(arr)){alert('Fisierul nu contine un istoric de deconturi.');return;}
+  arr.sort(function(a,b){return (a.id||0)-(b.id||0);});
+  var metas=await allMeta(), known=contractsList(metas).filter(function(c){return metas.some(function(x){return x.cid===c.cid;});});
+  var keys={}, skip=0;
+  for(var i=0;i<arr.length;i++){
+    var o=arr[i]||{}, p=normTxt(o.per||o.luna).split(' '), m=MONTHS.indexOf(p[0]), y=parseInt(p[1],10);
+    if(m<0||!y||!Array.isArray(o.rows)){skip++;continue;}
+    var titlu=o.titlu||DEFAULT_TITLE;
+    var c=known.find(function(k){return normTxt(k.titlu)===normTxt(titlu);});
+    if(!c){
+      var nm=nameFromTitle(titlu), cid=slug(nm);
+      c=known.find(function(k){return k.cid===cid;});
+      if(!c){c={cid:cid,contract:nm,titlu:titlu};known.push(c);}
+    }
+    var ts=o.createdAt||new Date(o.id||Date.now()).toISOString();
+    var rec={key:c.cid+'|'+y+'-'+pad2(m+1),cid:c.cid,contract:c.contract,y:y,m:m,per:MONTHS[m]+' '+y,titlu:titlu,
+      total:o.total||'0,00',rows:o.rows,pay:o.pay||[],images:o.images||[],createdAt:ts,updatedAt:ts,synced:false};
+    var ex=metas.find(function(x){return x.key===rec.key&&x.where==='cloud';});
+    if(ex&&ex.updatedAt>=rec.updatedAt){skip++;continue;}
+    try{await putLocal(rec);keys[rec.key]=1;}catch(err){skip++;}
+  }
+  var n=Object.keys(keys).length;
+  $('importNote').textContent='Importate: '+n+' deconturi'+(skip?(' ('+skip+' variante mai vechi sau deja existente, sarite)'):'')+'.';
+  var d=lsGet('decontDraft',null);
+  await renderHist();
+  if(d&&d.pristine&&!dirty)await afterSync(); else await refreshContracts();
+  syncAll(true);
+});
+
+/* ====== start ====== */
+(async function(){
+  updTgBtn(); initPeriod(); restoreFolder(); renderCfg(); showGate();
+  var d=lsGet('decontDraft',null);
+  if(d){
+    applyForm(d);
+    var im=await kvGet('draftImages');
+    if(im){payImages=im.pay||[];images=im.images||[];renderThumbs();}
+    await refreshContracts();
+  }else await newDecont(true);
+  await renderHist();
+  setSync(cfgOK()?'busy':'off',cfgOK()?'Se sincronizeaza…':'Neconectat');
+  syncAll(true);
+  window.addEventListener('online',function(){syncAll(true);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)syncAll(false);});
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+  if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
+})();
+</script>
+</body>
+</html>
